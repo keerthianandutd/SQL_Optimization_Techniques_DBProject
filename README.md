@@ -60,7 +60,23 @@ Steps to run Hash Partitioning:
 2. Next run the hashPartitioning.py file to fetch queries from queries.py and execute them and view each of their execution times.
 
 Steps to run Sharding:
+
 1. Create databases: 'hospitals_shard_1', 'hospitals_shard_2', 'hospitals_shard_3'.
 2. Execute 'sqlConnectorSharding.py' to connect to the databases, create tables, to execute the queries and to calculate the execution time.
 
+Results:
+Average execution time across the three benchmark queries for each technique:
 
+1. Hash Partitioning: 0.0014s
+2. Caching: 0.0036s
+3. Indexing: 0.019s
+4. Sharding: 0.650s
+5. Range Partitioning: 2.86s
+
+Key Findings:
+
+1. Hash partitioning and caching were the fastest techniques overall, since both avoid scanning irrelevant data, hash partitioning by evenly distributing rows across partitions, and caching by serving repeated queries directly from memory.
+2. Indexing offered solid, low-complexity gains for structured lookups without the overhead of managing partitions or shards.
+3. Range partitioning was the slowest here because our benchmark queries didn't align cleanly with the partition boundaries, causing multiple partitions to be scanned, a good reminder that range partitioning only pays off when queries target specific ranges.
+4. Sharding offered the best horizontal scalability and fault tolerance for very large datasets, at the cost of implementation complexity and cross-shard query overhead.
+Overall, the right technique depends heavily on workload characteristics, query patterns, and scalability requirements, there is no single best solution across all cases.

@@ -80,7 +80,4 @@ Average execution time across three benchmark queries, by technique:
 3. **Range partitioning** was the slowest here because the benchmark queries didn't align cleanly with the partition boundaries, causing multiple partitions to be scanned — a reminder that range partitioning only pays off when queries target specific ranges.
 4. **Sharding** offered the best horizontal scalability and fault tolerance for very large datasets, at the cost of implementation complexity and cross-shard query overhead.
 
-Overall, the right technique depends heavily on workload characteristics, query patterns, and scalability requirements — there's no single best solution across all cases.
-
-## License
-No license specified.
+Overall, the right technique depends heavily on workload characteristics, query patterns, and scalability requirements. There's no single best solution across all cases.

@@ -1,82 +1,86 @@
-# DBProject
-Database Design Group Project
+# SQL Optimization Techniques (DB Project)
 
-Paper Title: Optimizing SQL Databases for Big Data Workloads: Techniques and Best
-Practices.
+A database systems project benchmarking four query optimization techniques — **indexing, caching, partitioning, and sharding** — on a large healthcare dataset using MySQL and Python.
 
-In this project, we've implemented the below optimization techniques mentioned in our paper:
-1. Indexing
-2. Caching
-3. Partitioning
-4. Sharding
+> Companion paper: *Optimizing SQL Databases for Big Data Workloads: Techniques and Best Practices*
 
-We have used the following dataset for our implementation - https://www.kaggle.com/datasets/jpmiller/healthcare
+## Techniques implemented
 
-Steps to run:
+| Technique | Script(s) |
+|---|---|
+| Indexing | [`indexing.py`](./indexing.py) |
+| Caching | [`Caching.py`](./Caching.py) |
+| Range Partitioning | [`rangePartitioning.py`](./rangePartitioning.py) |
+| Hash Partitioning | [`hashPartitioning.py`](./hashPartitioning.py) |
+| Sharding | [`sharding.py`](./sharding.py) |
 
-Software needed:
-1. Install MySQL
-2. Install MySQL Workbench
-3. Install Python 
-4. Install the mysql-connector and pandas library to connect to the database
-5. An IDE to run the script (ex. VS Code)
-6. Download the dataset using the mentioned link
+Each technique has its own connector script (`sqlConnector*.py`) that sets up the database/tables before the corresponding benchmark script runs the queries in [`queries.py`](./queries.py) and measures execution time.
 
-MY SQL Workbench setup:
-1. Once you install workbench, move it to the applications folder on your system
-2. Setup root and your password
-3. Run the following command on the UI - CREATE DATABASE "YOUR_DB_NAME";
-4. Run the following commands to be able to read the large dataset:
-    SET GLOBAL local_infile = 1
-    SET GLOBAL wait_timeout = 31536000
-    SET GLOBAL interactive_timeout = 31536000
-    SET GLOBAL net_read_timeout = 1200
-    SET GLOBAL net_write_timeout = 1200
-    SET GLOBAL max_allowed_packet = 1073741824
+## Dataset
+[Healthcare dataset on Kaggle](https://www.kaggle.com/datasets/jpmiller/healthcare) — `hospitals.csv` and `hospital_prices.csv`.
 
-CHANGES to be made in sqlConnector.py
-1. Update host, user, password and database in dbConnect - (get these details from workbench)
-2. Update the hospitalsDatasetFilePath variable depending on the location of hospitals.csv on your system
-3. Update the hospitalPricesDatasetFilePath variable depending on the location of hospital_prices.csv on your system
-4. Save the changes and run the scripts - indexing.py, sharding.py, partitioning.py, caching.py
+## Setup
 
-Steps to run Indexing:
-1. First run the sqlConnector.py to connect to the database and create and load the tables
-2. Then run the indexing.py to run the queries in queries.py and view execution times
-   
-Steps to run Caching:
+### Requirements
+- MySQL
+- MySQL Workbench
+- Python 3
+- `mysql-connector`, `pandas`
+- An IDE (e.g. VS Code)
 
-1. First run the sqlConnectorCaching.py to implement the connect to the database and create the cache table as well
-2. Then run the Caching.py to run the queries in queries.py and view execution times
+### MySQL Workbench configuration
+1. Install Workbench and move it to your Applications folder
+2. Set up your root user and password
+3. Create the database:
+   ```sql
+   CREATE DATABASE "YOUR_DB_NAME";
+   ```
+4. Enable large dataset support:
+   ```sql
+   SET GLOBAL local_infile = 1;
+   SET GLOBAL wait_timeout = 31536000;
+   SET GLOBAL interactive_timeout = 31536000;
+   SET GLOBAL net_read_timeout = 1200;
+   SET GLOBAL net_write_timeout = 1200;
+   SET GLOBAL max_allowed_packet = 1073741824;
+   ```
 
-Steps to run Range Partitioning:
+### Code changes needed in `sqlConnector.py`
+1. Update `host`, `user`, `password`, and `database` in `dbConnect` (from your Workbench setup)
+2. Update `hospitalsDatasetFilePath` to point to your local `hospitals.csv`
+3. Update `hospitalPricesDatasetFilePath` to point to your local `hospital_prices.csv`
+4. Save and run: `indexing.py`, `sharding.py`, `partitioning.py`, `caching.py`
 
-1. First run the sqlConnectorRangePartitioning.py to create the tables and implement the partitions for the same.
-2. Next run the rangePartitioning.py file to fetch queries from queries.py and execute them and view each of their execution times.
+## Running each technique
 
-Steps to run Hash Partitioning:
+| Technique | Steps |
+|---|---|
+| **Indexing** | 1. Run `sqlConnector.py` to connect, create, and load tables.<br>2. Run `indexing.py` to execute the queries in `queries.py` and view execution times. |
+| **Caching** | 1. Run `sqlConnectorCaching.py` to connect and create the cache table.<br>2. Run `Caching.py` to execute the queries and view execution times. |
+| **Range Partitioning** | 1. Run `sqlConnectorRangePartitioning.py` to create tables and partitions.<br>2. Run `rangePartitioning.py` to execute the queries and view execution times. |
+| **Hash Partitioning** | 1. Run `sqlConnectorHashPartitioning.py` to create tables and partitions.<br>2. Run `hashPartitioning.py` to execute the queries and view execution times. |
+| **Sharding** | 1. Create databases `hospitals_shard_1`, `hospitals_shard_2`, `hospitals_shard_3`.<br>2. Run `sqlConnectorSharding.py` to connect, create tables, execute queries, and calculate execution time. |
 
-1. First run the sqlConnectorHashPartitioning.py to create the tables and implement the partitions for the same.
-2. Next run the hashPartitioning.py file to fetch queries from queries.py and execute them and view each of their execution times.
+## Results
 
-Steps to run Sharding:
+Average execution time across three benchmark queries, by technique:
 
-1. Create databases: 'hospitals_shard_1', 'hospitals_shard_2', 'hospitals_shard_3'.
-2. Execute 'sqlConnectorSharding.py' to connect to the databases, create tables, to execute the queries and to calculate the execution time.
+| Technique | Avg. Execution Time |
+|---|---|
+| Hash Partitioning | 0.0014s |
+| Caching | 0.0036s |
+| Indexing | 0.019s |
+| Sharding | 0.650s |
+| Range Partitioning | 2.86s |
 
-Results:
-Average execution time across the three benchmark queries for each technique:
+## Key findings
 
-1. Hash Partitioning: 0.0014s
-2. Caching: 0.0036s
-3. Indexing: 0.019s
-4. Sharding: 0.650s
-5. Range Partitioning: 2.86s
+1. **Hash partitioning and caching** were the fastest overall — both avoid scanning irrelevant data: hash partitioning by evenly distributing rows across partitions, and caching by serving repeated queries directly from memory.
+2. **Indexing** offered solid, low-complexity gains for structured lookups without the overhead of managing partitions or shards.
+3. **Range partitioning** was the slowest here because the benchmark queries didn't align cleanly with the partition boundaries, causing multiple partitions to be scanned — a reminder that range partitioning only pays off when queries target specific ranges.
+4. **Sharding** offered the best horizontal scalability and fault tolerance for very large datasets, at the cost of implementation complexity and cross-shard query overhead.
 
-Key Findings:
+Overall, the right technique depends heavily on workload characteristics, query patterns, and scalability requirements — there's no single best solution across all cases.
 
-1. Hash partitioning and caching were the fastest techniques overall, since both avoid scanning irrelevant data, hash partitioning by evenly distributing rows across partitions, and caching by serving repeated queries directly from memory.
-2. Indexing offered solid, low-complexity gains for structured lookups without the overhead of managing partitions or shards.
-3. Range partitioning was the slowest here because our benchmark queries didn't align cleanly with the partition boundaries, causing multiple partitions to be scanned, a good reminder that range partitioning only pays off when queries target specific ranges.
-4. Sharding offered the best horizontal scalability and fault tolerance for very large datasets, at the cost of implementation complexity and cross-shard query overhead.
-Overall, the right technique depends heavily on workload characteristics, query patterns, and scalability requirements, there is no single best solution across all cases.
+## License
+No license specified.
